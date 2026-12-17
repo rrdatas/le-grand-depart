@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const D = window.DEPART, C = window.Commun, S = window.UsineSim;
-  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
+  // Copie locale d'abord (aucune dépendance réseau), CDN en secours.
+  const THREE_URLS = ['vendor/three.min.js', 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js'];
   const $ = id => document.getElementById(id);
   const stage = $('uStage'), labelLayer = $('uLabels'), loading = $('uLoading');
   const toolsEl = $('uTools'), statsEl = $('uStats'), runBtn = $('uRun'), fastBtn = $('uFast'), resetBtn = $('uReset');
@@ -33,9 +34,13 @@
   function loadThree() {
     if (window.THREE) return Promise.resolve(window.THREE);
     if (!loadP) loadP = new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = THREE_URL; s.onload = () => res(window.THREE); s.onerror = rej;
-      document.head.appendChild(s);
+      const next = i => {
+        if (i >= THREE_URLS.length) return rej(new Error('three'));
+        const s = document.createElement('script');
+        s.src = THREE_URLS[i]; s.onload = () => (window.THREE ? res(window.THREE) : next(i + 1)); s.onerror = () => { s.remove(); next(i + 1); };
+        document.head.appendChild(s);
+      };
+      next(0);
     });
     return loadP;
   }
