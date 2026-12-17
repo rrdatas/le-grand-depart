@@ -107,18 +107,36 @@
   }
 
   /* ---------- Navigation ---------- */
-  const views = { ticket: document.getElementById('v-ticket'), usine: document.getElementById('v-usine') };
-  const tabs = { ticket: document.getElementById('tabTicket'), usine: document.getElementById('tabUsine') };
+  // #ticket, #usine, #guide ou #guide-<règle> (ouvre le mode d'emploi sur la fiche de cette règle).
+  const views = { ticket: document.getElementById('v-ticket'), usine: document.getElementById('v-usine'), guide: document.getElementById('v-guide') };
+  const tabs = { ticket: document.getElementById('tabTicket'), usine: document.getElementById('tabUsine'), guide: document.getElementById('tabGuide') };
   let current = null;
+  function parse() {
+    const h = location.hash;
+    if (h === '#usine') return { v: 'usine' };
+    const m = /^#guide(?:-([a-z]+))?$/.exec(h);
+    if (m) return { v: 'guide', anchor: m[1] };
+    return { v: 'ticket' };
+  }
   function route() {
-    const v = location.hash === '#usine' ? 'usine' : 'ticket';
-    if (v === current) return;
-    current = v;
-    for (const k in views) { views[k].hidden = k !== v; tabs[k].toggleAttribute('aria-current', k === v); if (k === v) tabs[k].setAttribute('aria-current', 'page'); }
+    const { v, anchor } = parse();
+    const changed = v !== current;
     closeModal();
-    document.dispatchEvent(new CustomEvent('depart:view', { detail: v }));
+    if (changed) {
+      current = v;
+      for (const k in views) { views[k].hidden = k !== v; tabs[k].removeAttribute('aria-current'); if (k === v) tabs[k].setAttribute('aria-current', 'page'); }
+      document.dispatchEvent(new CustomEvent('depart:view', { detail: v }));
+    }
+    const target = anchor && document.getElementById('fiche-' + anchor);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    else if (changed) scrollTo(0, 0);
   }
   addEventListener('hashchange', route);
+
+  // Hauteur réelle de l'en-tête (il passe sur deux lignes sur téléphone) : l'usine occupe le reste de l'écran.
+  const top = document.querySelector('.top');
+  const setTop = () => document.documentElement.style.setProperty('--top', top.offsetHeight + 'px');
+  new ResizeObserver(setTop).observe(top); setTop();
 
   window.Commun = { COLORS, icon, esc, step, sound, confetti, openModal, closeModal, farewellHtml, chainHtml, route, get view() { return current; } };
 })();

@@ -9,7 +9,7 @@
 
   grid.innerHTML = D.steps.map((s, i) =>
     '<div class="cell" data-i="' + i + '"><div class="prize"><span class="n">' + (i + 1) + '</span>' + C.icon(s.key) +
-    '<h3>' + C.esc(s.title) + '</h3><p>' + C.esc(s.tip) + '</p></div><canvas class="foil" aria-hidden="true"></canvas></div>').join('');
+    '<h3>' + C.esc(s.title) + '</h3><p>' + C.esc(s.tip) + '</p><a class="more" href="#guide-' + s.key + '">Lire la fiche détaillée →</a></div><canvas class="foil" aria-hidden="true"></canvas></div>').join('');
 
   const cells = Array.from(grid.querySelectorAll('.cell')).concat(bonus);
   const foils = cells.map(c => c.querySelector('.foil'));
@@ -92,7 +92,7 @@
 
   function showFarewell() {
     C.openModal('<span class="stamp">Ticket gagnant</span><h2>Jackpot !</h2><p class="lead">' + C.esc(D.jackpot) + '</p>' + C.farewellHtml() +
-      '<div class="actions"><a class="btn pink" href="#usine">Visiter l’usine · 3 min</a><button class="btn" type="button" id="fClose">Revoir le ticket</button></div>',
+      '<div class="actions"><a class="btn pink" href="#usine">Visiter l’usine · 3 min</a><a class="btn main" href="#guide">Le mode d’emploi · 5 min</a><button class="btn" type="button" id="fClose">Revoir le ticket</button></div>',
       { fClose: () => C.closeModal() });
   }
 

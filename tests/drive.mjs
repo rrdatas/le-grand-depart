@@ -1,5 +1,5 @@
 // Essai de bout en bout dans Chrome sans fenêtre (protocole DevTools) : vrais événements souris, captures dans tests/out.
-// Usage : node tests/drive.mjs [ticket|usine|mobile|all]
+// Usage : node tests/drive.mjs [ticket|usine|guide|mobile|all]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -54,6 +54,10 @@ async function scratch(rect) {
 async function viewport(w, h, mobile) { await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile: !!mobile }); }
 async function open(query, hash) {
   const url = (process.env.BASE || pathToFileURL(join(root, 'index.html')).href) + (query || '') + (hash || '');
+  // Passage par une page vide : sinon, quand seule l'ancre change, Chrome ne recharge pas la page.
+  await cdp('Page.navigate', { url: 'about:blank' });
+  await until('location.href === "about:blank" && document.readyState === "complete"', 5000, 30);
+  await sleep(120);
   const loaded = once('Page.loadEventFired'); await cdp('Page.navigate', { url }); await loaded;
   await js('document.fonts.ready.then(()=>true)'); await sleep(300);
 }
@@ -75,7 +79,37 @@ if (which === 'ticket' || which === 'all') {
   await scratch(await js('Ticket.rect(6)'));
   check(await until('!document.getElementById("modal").hidden', 3000), 'Le bonus gratté ouvre le message de jackpot');
   check(await js('document.getElementById("modalCard").textContent.includes("100 % des gagnants")'), 'Le message contient la phrase du jackpot');
+  check(await js('!!document.querySelector("#modalCard a[href=\'#guide\']")'), 'Le jackpot propose le mode d’emploi');
   await sleep(700); await shot('ticket_4_jackpot');
+  await clickSel('#fClose'); await sleep(150);
+  await clickSel('.cell[data-i="1"] .more'); await sleep(400);
+  check(await js('Commun.view') === 'guide', 'Une case révélée ouvre le mode d’emploi', await js('location.hash'));
+  const topC = await js('Math.round(document.getElementById("fiche-contexte").getBoundingClientRect().top)');
+  check(topC >= 0 && topC < 140, 'La fiche « contexte » est en haut de l’écran', 'haut = ' + topC);
+  await shot('ticket_5_fiche_contexte');
+}
+
+if (which === 'guide' || which === 'all') {
+  await viewport(1366, 900);
+  await open('', '#guide');
+  check(await js('Commun.view') === 'guide', 'L’onglet mode d’emploi s’ouvre');
+  check(await js('document.querySelectorAll(".fiche").length') === 6, 'Six fiches détaillées');
+  check(await js('[...document.querySelectorAll(".fiche")].every(f => f.querySelector("pre").textContent.length > 120 && f.querySelectorAll(".f-sec li").length >= 5 && f.querySelector(".f-data li"))'), 'Chaque fiche a sa méthode, son modèle et sa version data');
+  const leftovers = await js('[...document.querySelectorAll("#guideRoot p, #guideRoot li")].filter(e => /\\*\\*|`/.test(e.textContent)).length');
+  check(leftovers === 0, 'Aucun astérisque ni accent grave oublié dans les textes', 'restes = ' + leftovers);
+  check(await js('document.documentElement.scrollWidth <= innerWidth'), 'Pas de débordement horizontal');
+  const nav = await js('(()=>{const n=document.querySelector(".g-nav"); return n.scrollWidth <= n.clientWidth})()');
+  check(nav, 'Les six règles tiennent dans le menu sur ordinateur');
+  await js('scrollTo(0, 0)'); await sleep(150); await shot('guide_1_haut');
+  await clickSel('.g-nav a[href="#guide-tests"]'); await sleep(400);
+  const topT = await js('Math.round(document.getElementById("fiche-tests").getBoundingClientRect().top)');
+  check(topT >= 0 && topT < 140, 'Le menu des règles mène à la fiche « tests »', 'haut = ' + topT);
+  await shot('guide_2_fiche_tests');
+  await clickSel('#fiche-contexte .copy');
+  check(await until('document.querySelector("#fiche-contexte .copy").textContent.startsWith("Copié")', 3000), 'Le bouton Copier copie le modèle', await js('document.querySelector("#fiche-contexte .copy").textContent'));
+  await js('scrollTo(0, document.body.scrollHeight)'); await sleep(200); await shot('guide_3_fin');
+  await clickSel('.g-end a[href="#usine"]');
+  check(await until('Usine.ready', 20000), 'Depuis le mode d’emploi, l’usine se charge');
 }
 
 if (which === 'mobile' || which === 'all') {
@@ -89,8 +123,17 @@ if (which === 'mobile' || which === 'all') {
   await open('?level=3&layout=tri,contexte,agent,tests,relecture,commit&run=9&pause=1', '#usine');
   check(await until('Usine.ready', 20000), 'Mobile : la 3D se charge');
   await sleep(600); await shot('mobile_3_usine');
+  check(await js('Math.abs(document.getElementById("v-usine").getBoundingClientRect().bottom - innerHeight) < 2'), 'Mobile : l’usine tient dans l’écran malgré l’en-tête sur deux lignes', await js('getComputedStyle(document.documentElement).getPropertyValue("--top")'));
   await viewport(844, 390, true);
   await sleep(600); await shot('mobile_4_usine_paysage');
+  await viewport(390, 844, true);
+  await open('', '#guide-agent'); await sleep(300);
+  check(await js('document.documentElement.scrollWidth <= innerWidth'), 'Mobile : le mode d’emploi ne déborde pas');
+  const topA = await js('Math.round(document.getElementById("fiche-agent").getBoundingClientRect().top)');
+  check(topA >= 0 && topA < 140, 'Mobile : l’adresse #guide-agent ouvre la bonne fiche', 'haut = ' + topA);
+  await shot('mobile_5_guide_agent');
+  await js('document.querySelector("#fiche-agent .f-model").scrollIntoView({block:"start"})'); await sleep(150);
+  await shot('mobile_6_guide_modele');
 }
 
 if (which === 'usine' || which === 'all') {
@@ -136,6 +179,7 @@ if (which === 'usine' || which === 'all') {
     if (lv < 3) { await shot(`usine_${lv + 3}d_niveau${lv + 2}_intro`); await clickSel('#iGo'); await sleep(200); }
   }
   check(await js('document.getElementById("modalCard").textContent.includes("La chaîne complète")'), 'Le bilan final s’affiche');
+  check(await js('!!document.querySelector("#modalCard a[href=\'#guide\']")'), 'Le bilan final propose le mode d’emploi');
   await sleep(900); await shot('usine_7_bilan');
   // Erreur typique : tests avant l'agent au niveau 2
   await open('?level=1&layout=tests,,agent&run=999', '#usine');

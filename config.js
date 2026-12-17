@@ -1,10 +1,11 @@
-/* Textes modifiables : message d'adieu, liens et contenu des six cases (= les six postes de l'usine). */
+/* Textes modifiables : message d'adieu, liens et contenu des six cases (= les six postes de l'usine).
+   Le mode d'emploi détaillé de chaque règle est dans guide.js. */
 window.DEPART = {
   signature: 'Rodolphe',
   kicker: 'Un dernier ticket pour toute l’équipe',
   message: [
     'Demain soir, ma mission se termine. Merci à toutes et à tous pour l’accueil, l’entraide et la bonne humeur.',
-    'Vous savez que je fais des jeux vidéo : plutôt qu’un long mail, je vous laisse ce ticket (toujours gagnant) et une petite usine en 3D. Ils résument ma façon de travailler avec l’IA. Si ça peut servir pour la nouvelle architecture data, tant mieux !',
+    'Vous savez que je fais des jeux vidéo : plutôt qu’un long mail, je vous laisse ce ticket (toujours gagnant) et une petite usine en 3D. Ils résument ma façon de travailler avec l’IA, et le mode d’emploi la détaille, modèles à copier compris. Si ça peut servir pour la nouvelle architecture data, tant mieux !',
     'Bonne continuation, et à bientôt.',
   ],
   // Un lien vide n'est pas affiché.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le Grand Départ</title>
-<meta name="claude:search" content="Message d’adieu jouable en deux mini-jeux : un ticket à gratter toujours gagnant dont les six cases révèlent des règles de travail avec l’IA, puis une petite usine en 3D où l’on place des postes (tri, contexte, agent IA, tests, relecture humaine, commit) le long d’un tapis roulant. Style affiche colorée bleu cobalt, jaune et rose, façon jeu de grattage et diorama.">
+<meta name="claude:search" content="Message d’adieu jouable en deux mini-jeux : un ticket à gratter toujours gagnant dont les six cases révèlent des règles de travail avec l’IA, puis une petite usine en 3D où l’on place des postes (tri, contexte, agent IA, tests, relecture humaine, commit) le long d’un tapis roulant. Un troisième onglet, le mode d’emploi, détaille chaque règle : pourquoi, comment, modèle à copier (ticket, fichier de contexte, consigne de délégation, compte rendu de test, grille de relecture, message de commit) et transposition pour une équipe data. Style affiche colorée bleu cobalt, jaune et rose, façon jeu de grattage et diorama.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap">
@@ -42,6 +42,8 @@ a{color:inherit}
 .prize svg{width:38px;height:38px;flex:none;padding:6px;border-radius:10px;color:#fff}
 .prize h3{margin:2px 0 0;font:900 17px/1.15 Nunito,sans-serif}
 .prize p{margin:0;font-size:14px;line-height:1.4;color:#34324a}
+.prize .more{margin-top:auto;padding-top:4px;font-weight:900;font-size:14px;color:var(--cobalt);text-underline-offset:3px}
+.cell:not(.done) .more{visibility:hidden}
 .prize .n{position:absolute;right:10px;top:8px;font:14px/1 Bungee,Impact,sans-serif;color:#c9c4d8}
 .foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='16' fill='%23ffd23f' stroke='%2317152b' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%23c99700' stroke-width='2'/%3E%3C/svg%3E") 20 20,pointer;transition:opacity .45s}
 .cell.done .foil{opacity:0;pointer-events:none}
@@ -75,6 +77,7 @@ a{color:inherit}
 .goal{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid var(--ink);font-weight:800}
 .newtools{display:grid;gap:8px;margin:10px 0}
 .newtools div{display:flex;gap:10px;align-items:center}
+.newtools a{font-weight:800;color:var(--cobalt);white-space:nowrap}
 .newtools svg,.chain svg{width:34px;height:34px;flex:none;padding:5px;border-radius:9px;color:#fff}
 .hint{font-size:14px;color:var(--mute)}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
@@ -85,7 +88,7 @@ a{color:inherit}
 #confetti{position:fixed;inset:0;z-index:30;pointer-events:none}
 
 /* ---------- Usine ---------- */
-#v-usine{display:flex;flex-direction:column;height:calc(100dvh - 64px);min-height:560px;background:var(--cobalt)}
+#v-usine{display:flex;flex-direction:column;height:calc(100dvh - var(--top,64px));min-height:560px;background:var(--cobalt)}
 .u-hud{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px max(16px,calc((100% - 1240px)/2));color:#fff}
 .u-level{display:flex;flex-direction:column}
 .u-level small{font-weight:800;color:#c4ccff}
@@ -125,7 +128,62 @@ a{color:inherit}
 .tool[disabled]{cursor:not-allowed;opacity:.4}
 .u-ctrl{display:flex;gap:8px;flex:none;align-items:center}
 .u-ctrl .btn{min-height:52px;padding:0 16px}
+
+/* ---------- Mode d'emploi ---------- */
+#v-guide{padding:24px 16px 56px}
+.g-wrap{max-width:900px;margin:0 auto;display:grid;gap:20px}
+.g-hero,.g-box{background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:10px 12px 0 var(--deep);padding:24px 26px}
+.g-hero h1{margin:0;font:clamp(30px,6vw,50px)/1.02 Bungee,Impact,sans-serif;color:var(--cobalt)}
+.g-hero .lead,.g-end .lead{font-size:18px;font-weight:800;margin:10px 0 0}
+.g-h{margin:20px 0 10px;font:clamp(18px,3vw,22px)/1.15 Bungee,Impact,sans-serif}
+.g-box .g-h{margin-top:0}
+.g-how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.g-how li{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:15px}
+.g-nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px;background:var(--deep);border:3px solid var(--ink);border-radius:16px;scrollbar-width:thin}
+.g-nav a{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:42px;padding:0 12px 0 6px;border-radius:999px;background:#fff;font-weight:900;font-size:14px;text-decoration:none}
+.g-nav svg{width:30px;height:30px;flex:none;padding:5px;border-radius:999px;color:#fff}
+.fiche{scroll-margin-top:76px;background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:10px 12px 0 var(--deep);overflow:hidden}
+.f-head{display:flex;gap:14px;align-items:center;padding:16px 22px;background:var(--c);color:#fff;border-bottom:4px solid var(--ink)}
+.f-head svg{width:54px;height:54px;flex:none;padding:9px;border-radius:14px;border:3px solid #fff;color:#fff}
+.f-head small{display:block;font-weight:800;font-size:14px;opacity:.95}
+.f-head h2{margin:2px 0 0;font:clamp(22px,4vw,32px)/1.08 Bungee,Impact,sans-serif;text-shadow:2px 2px 0 var(--ink)}
+.f-body{display:grid;gap:16px;padding:20px 22px 22px}
+.f-rule{margin:0;font-size:19px;font-weight:900;line-height:1.35}
+.f-sec h3,.f-model h3,.f-traps h3,.f-data h3{margin:0 0 6px;font:900 13px/1.2 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.f-sec p{margin:0}
+.fiche ul,.fiche ol,.g-box ul,.g-box ol{margin:0;padding-left:22px}
+.fiche li,.g-box li{margin:5px 0}
+.f-model{position:relative;background:var(--paper);border:2px dashed var(--ink);border-radius:14px;padding:12px 14px 14px}
+.f-model h3{padding-right:110px;color:var(--ink)}
+.f-model pre{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,"Cascadia Mono",monospace;color:#22203a}
+.copy{position:absolute;top:8px;right:8px;min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:var(--sun);font-weight:900;font-size:14px;box-shadow:2px 3px 0 var(--ink)}
+.copy:active{transform:translate(1px,2px);box-shadow:none}
+.f-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f-traps{background:#fff0f4;border:2px solid var(--pink);border-radius:14px;padding:12px 14px}
+.f-traps h3{color:#c2185b}
+.f-data{background:#eef1ff;border:2px solid var(--cobalt);border-radius:14px;padding:12px 14px}
+.f-data h3{color:var(--cobalt)}
+.f-story{margin:0;padding:10px 14px;border-left:6px solid var(--sun);background:#fffbea;border-radius:0 12px 12px 0}
+.f-story b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a77800}
+.g-phrases{list-style:none;padding:0!important;display:grid;gap:8px}
+.g-phrases li{margin:0!important;padding:8px 12px;background:#fff;border:2px solid var(--ink);border-radius:12px;font-weight:800}
+.g-box .f-duo{margin:0}
+.g-end .sig{font-weight:900;font-size:18px;margin:8px 0}
+.g-end .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+code{font:.92em ui-monospace,Consolas,"Cascadia Mono",monospace;background:#eceef7;padding:1px 5px;border-radius:5px}
 @media (max-width:760px){
+  .g-how,.f-duo{grid-template-columns:1fr}
+  .g-hero,.g-box{padding:18px 16px}
+  .f-head{padding:12px 14px}
+  .f-head svg{width:44px;height:44px;padding:7px}
+  .f-body{padding:16px 14px 18px}
+  .f-model h3{padding-right:0}
+  .copy{position:static;margin-top:4px}
+  .brand{font-size:17px}
+  .g-nav{padding:6px;gap:5px;border-radius:14px}
+  .g-nav a{min-height:36px;font-size:13px;padding:0 10px 0 5px}
+  .g-nav svg{width:26px;height:26px;padding:4px}
+  .fiche{scroll-margin-top:64px}
   .t-head{padding:18px 104px 16px 18px}
   .price{width:78px;height:78px;margin-top:-39px;right:12px}
   .price b{font-size:20px}
@@ -144,7 +202,7 @@ a{color:inherit}
   .top{padding-top:4px;padding-bottom:4px}
   .brand{font-size:16px}
   .tabs a{min-height:38px}
-  #v-usine{height:calc(100dvh - 46px);min-height:0}
+  #v-usine{height:calc(100dvh - var(--top,46px));min-height:0}
   .u-hud{padding-top:4px;padding-bottom:4px}
   .u-level small,#uGoal{display:none}
   .u-level strong{font-size:16px}
@@ -160,9 +218,10 @@ a{color:inherit}
 <body>
 <header class="top">
   <p class="brand">Le Grand <b>Départ</b></p>
-  <nav class="tabs" aria-label="Les deux jeux">
+  <nav class="tabs" aria-label="Les deux jeux et leur mode d’emploi">
     <a href="#ticket" id="tabTicket">Le ticket <small>30 s</small></a>
     <a href="#usine" id="tabUsine">L’usine <small>3 min</small></a>
+    <a href="#guide" id="tabGuide">Mode d’emploi <small>5 min</small></a>
   </nav>
 </header>
 
@@ -208,6 +267,10 @@ a{color:inherit}
       </div>
     </div>
   </section>
+
+  <section id="v-guide" aria-label="Le mode d’emploi" hidden>
+    <div class="g-wrap" id="guideRoot"></div>
+  </section>
 </main>
 
 <div class="modal" id="modal" hidden><div class="card" id="modalCard" role="dialog" aria-modal="true"></div></div>
@@ -216,6 +279,7 @@ a{color:inherit}
 <script src="config.js"></script>
 <script src="commun.js"></script>
 <script src="ticket.js"></script>
+<script src="guide.js"></script>
 <script src="usine-sim.js"></script>
 <script src="usine.js"></script>
 </body>

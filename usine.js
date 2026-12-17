@@ -555,7 +555,7 @@
   function showIntro(n, prevTools) {
     const L = S.LEVELS[n], X = LEVEL_TEXT[n];
     const fresh = L.tools.filter(k => prevTools.indexOf(k) < 0);
-    const tools = fresh.map(k => '<div>' + C.icon(k) + '<span><b>' + C.esc(C.step(k).tool) + '</b> : ' + C.esc(C.step(k).desc) + '</span></div>').join('');
+    const tools = fresh.map(k => '<div>' + C.icon(k) + '<span><b>' + C.esc(C.step(k).tool) + '</b> : ' + C.esc(C.step(k).desc) + ' <a href="#guide-' + k + '">La fiche</a></span></div>').join('');
     C.openModal('<span class="stamp">Niveau ' + (n + 1) + ' sur ' + S.LEVELS.length + '</span><h2>' + C.esc(L.title) + '</h2><p class="lead">' + C.esc(X.story) + '</p>' +
       (tools ? '<div class="newtools">' + tools + '</div>' : '') +
       '<div class="goal">Objectif : ' + C.esc(goalText(L)) + '</div><p class="hint">' + C.esc(X.hint) + '</p>' +
@@ -581,7 +581,7 @@
   function showFinal() {
     C.confetti(); C.sound.fanfare();
     C.openModal('<span class="stamp">Usine certifiée</span><h2>La chaîne complète</h2>' + C.chainHtml() + '<p class="lead">' + C.esc(D.jackpot) + '</p>' + C.farewellHtml() +
-      '<div class="actions"><a class="btn pink" href="#ticket">Revoir le ticket</a><button class="btn" type="button" id="fAgain">Rejouer depuis le début</button></div>', {
+      '<div class="actions"><a class="btn main" href="#guide">Le mode d’emploi détaillé</a><a class="btn pink" href="#ticket">Revoir le ticket</a><button class="btn" type="button" id="fAgain">Rejouer depuis le début</button></div>', {
       fAgain: () => { st.layout = [null, null, null, null, null, null]; setLevel(0, true); },
     });
   }
