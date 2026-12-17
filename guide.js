@@ -11,7 +11,7 @@ window.GUIDE = {
   ],
   // Libellés courts du menu des règles.
   nav: { tri: 'Le ticket', contexte: 'Le contexte', agent: 'L’agent', tests: 'Les tests', relecture: 'La relecture', commit: 'Le commit' },
-  loop: 'Les tests et la relecture renvoient en retouche ce qui ne va pas ; seul ce qui passe les deux est commité. C’est exactement ce que simule l’usine.',
+  loop: 'Les tests et la relecture renvoient en retouche ce qui ne va pas ; seul ce qui passe les deux est commité. C’est exactement ce que simule l’usine : un poste mal placé y gâche du travail, et seul cet ordre réussit le dernier niveau.',
 
   steps: {
     tri: {

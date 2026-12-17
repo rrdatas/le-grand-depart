@@ -28,8 +28,8 @@
   const LEVELS = [
     { id: 'pilote', title: 'Le pilote', tools: ['agent'], count: 6, unclear: [], limit: 0, seed: 14, goal: 'deliver' },
     { id: 'filet', title: 'Le filet de sécurité', tools: ['agent', 'tests'], count: 8, unclear: [], limit: 0, seed: 273, goal: 'nobug' },
-    { id: 'relecture', title: 'Contexte et relecture', tools: ['contexte', 'agent', 'tests', 'relecture'], count: 8, unclear: [], limit: 45, seed: 28, goal: 'clean' },
-    { id: 'migration', title: 'La grande migration', tools: ORDER.slice(), count: 10, unclear: [1, 4, 7], limit: 45, seed: 109, goal: 'full' },
+    { id: 'relecture', title: 'Contexte et relecture', tools: ['contexte', 'agent', 'tests', 'relecture'], count: 8, unclear: [], limit: 45, seed: 550, goal: 'clean' },
+    { id: 'migration', title: 'La grande migration', tools: ORDER.slice(), count: 10, unclear: [1, 4, 7], limit: 45, seed: 293, goal: 'full' },
   ];
 
   function rand(seed, id, attempt, salt) {
@@ -45,7 +45,8 @@
     return {
       L, level, t: 0, nextId: 0, spawnCd: 0, items: [], events: [], over: false, result: null,
       stations: SLOTS.map((x, i) => ({ i, x, key: layout[i] || null, busy: null, flash: 0 })),
-      stats: { delivered: 0, ok: 0, bug: 0, off: 0, raw: 0, unversioned: 0, rejects: 0, clarified: 0, fakeTests: 0, lateCtx: 0, emptyReview: 0 },
+      stats: { delivered: 0, ok: 0, bug: 0, off: 0, raw: 0, unversioned: 0, rejects: 0, clarified: 0, fakeTests: 0, lateCtx: 0, emptyReview: 0,
+        wastedCtx: 0, wastedCode: 0, untestedReview: 0, earlyCommit: 0 },
     };
   }
 
@@ -66,7 +67,14 @@
     const L = s.L;
     switch (st.key) {
       case 'tri':
-        if (!it.clear) { it.clarify = true; it.lastSeen = 'unclear'; reset(it); reject(s, it, st, 'Floue : à préciser'); return; }
+        if (!it.clear) {
+          // Travail fait sur une demande floue : à jeter, la demande va changer une fois précisée.
+          const text = it.made ? 'Floue : code jeté' : (it.ctx ? 'Floue : contexte jeté' : 'Floue : à préciser');
+          if (it.made) s.stats.wastedCode++;
+          else if (it.ctx) s.stats.wastedCtx++;
+          it.ctx = false; it.clarify = true; it.lastSeen = 'unclear'; reset(it);
+          reject(s, it, st, text); return;
+        }
         emit(s, { type: 'pass', slot: st.i, id: it.id, text: 'Validée', tone: 'good' });
         return;
       case 'contexte':
@@ -92,6 +100,7 @@
         return;
       case 'relecture':
         if (!it.made) { s.stats.emptyReview++; emit(s, { type: 'pass', slot: st.i, id: it.id, text: 'Rien à relire', tone: 'warn' }); return; }
+        if (has(s, 'tests') && !it.tested) s.stats.untestedReview++;
         if (it.bug || it.off) {
           const text = it.bug ? 'Bug repéré ! Retour' : (it.clear ? 'Hors sujet ! Retour' : 'Demande floue ! Retour');
           it.lastSeen = it.bug ? 'bug' : 'off';
@@ -102,6 +111,7 @@
         return;
       case 'commit':
         if (!it.made) return;
+        if ((has(s, 'tests') && !it.tested) || (has(s, 'relecture') && !it.reviewed)) s.stats.earlyCommit++;
         it.committed = true;
         emit(s, { type: 'pass', slot: st.i, id: it.id, text: 'Commité', tone: 'good' });
         return;
@@ -203,6 +213,18 @@
 
   function plural(n, one, many) { return n + ' ' + (n > 1 ? many : one); }
 
+  // Travail gâché par un poste mal placé, dans l'ordre de la chaîne : la première erreur donne la leçon.
+  function orderLesson(S) {
+    if (S.wastedCtx) return { title: 'Du contexte jeté', lesson: 'Le contexte a été préparé pour ' + plural(S.wastedCtx, 'demande floue', 'demandes floues') + ', puis jeté quand le tri les a renvoyées en précision. Trie d’abord : on ne prépare le contexte que pour une demande validée.' };
+    if (S.wastedCode) return { title: 'Du code jeté', lesson: 'L’agent a codé ' + plural(S.wastedCode, 'demande floue', 'demandes floues') + ' avant le tri : tout est reparti à zéro. Le tri se fait à l’entrée de la chaîne.' };
+    if (S.lateCtx) return { title: 'Contexte trop tard', lesson: 'Le contexte est arrivé après l’agent : il avait déjà codé à l’aveugle. Le contexte se donne avant le travail.' };
+    if (S.fakeTests) return { title: 'Des tests à vide', lesson: 'Le poste de tests était avant l’agent : ' + plural(S.fakeTests, 'passage', 'passages') + ' sans rien à tester. Un test qui n’a rien exécuté n’est pas un succès.' };
+    if (S.emptyReview) return { title: 'Une relecture à vide', lesson: 'La relecture était avant l’agent : il n’y avait rien à relire. L’humain vérifie le travail fini.' };
+    if (S.untestedReview) return { title: 'L’humain relit du non testé', lesson: 'La relecture humaine a reçu ' + plural(S.untestedReview, 'version non testée', 'versions non testées') + '. Les tests d’abord, l’humain ensuite : son temps sert à voir le hors-sujet, pas les bugs qu’une machine trouve.' };
+    if (S.earlyCommit) return { title: 'Commité trop tôt', lesson: plural(S.earlyCommit, 'version a été commitée', 'versions ont été commitées') + ' avant d’être testées et relues. On ne versionne que ce qui a passé les tests et la relecture.' };
+    return null;
+  }
+
   function evaluate(s, why) {
     const S = s.stats, L = s.L, out = { why, time: s.t, stats: S, pass: false, title: '', lesson: '', detail: '' };
     const incidents = S.bug + S.off + S.raw;
@@ -226,7 +248,7 @@
       out.title = 'Trop lent';
       if (L.unclear.length && looping && !has(s, 'tri')) out.lesson = 'Des demandes floues tournent en rond : l’agent devine, la relecture refuse. Trie-les à l’entrée : une demande validée, un périmètre écrit.';
       else if (!has(s, 'contexte') || !before(s, 'contexte', 'agent')) out.lesson = 'Sans contexte, l’agent se trompe souvent et tout repart en retouche. Donne-lui une page de contexte avant qu’il travaille.';
-      else if (before(s, 'relecture', 'tests')) out.lesson = 'La relecture humaine est lente : envoie-lui du travail déjà testé, pas les bugs que les tests auraient trouvés.';
+      else if (orderLesson(S)) out.lesson = orderLesson(S).lesson;
       else out.lesson = 'L’ordre compte : demande triée, contexte, agent, tests, relecture, commit.';
       return out;
     }
@@ -256,6 +278,15 @@
     if (L.goal === 'full' && S.unversioned > 0) {
       out.title = 'Livré, mais pas versionné';
       out.lesson = 'Tout est arrivé, mais rien n’est versionné. Un lot, un commit, une ligne au journal : on sait toujours revenir en arrière.';
+      return out;
+    }
+
+    // Tout est livré proprement, mais un poste mal placé a gâché du travail : l'ordre fait partie de la leçon.
+    const ord = orderLesson(S);
+    if (ord) {
+      out.title = ord.title;
+      out.lesson = 'Tout est livré, mais pas efficacement. ' + ord.lesson;
+      out.detail = 'Ordre conseillé : ' + L.tools.map(k => { const n = STATIONS[k].short; return n[0].toLowerCase() + n.slice(1); }).join(', ') + '.';
       return out;
     }
 

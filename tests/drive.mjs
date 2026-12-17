@@ -186,8 +186,13 @@ if (which === 'usine' || which === 'all') {
   check(await until('Usine.ready && !document.getElementById("modal").hidden', 20000), 'Erreur : le résultat s’affiche');
   check(await js('document.getElementById("modalCard").textContent.includes("rien à tester")'), 'Erreur : leçon « tests avant l’agent »');
   await sleep(500); await shot('usine_8_erreur_tests_avant');
+  // Contexte avant tri : tout est livré, mais le niveau échoue (contexte jeté pour les demandes floues)
+  await open('?level=3&layout=contexte,tri,agent,tests,relecture,commit&run=999', '#usine');
+  check(await until('Usine.ready && !document.getElementById("modal").hidden', 20000), 'Contexte avant tri : le résultat s’affiche');
+  check(await js('document.getElementById("modalCard").textContent.includes("Du contexte jeté") && !Usine.state.sim.result.pass'), 'Contexte avant tri : échec « Du contexte jeté »');
+  await sleep(500); await shot('usine_9_contexte_avant_tri');
   await open('?level=3&layout=tri,contexte,agent,tests,relecture,commit&run=11&pause=1', '#usine');
-  await until('Usine.ready', 20000); await sleep(600); await shot('usine_9_migration_pause');
+  await until('Usine.ready', 20000); await sleep(600); await shot('usine_10_migration_pause');
 }
 
 console.log(logs.length ? 'Console :\n' + logs.slice(0, 20).join('\n') : 'Console : aucune erreur');
