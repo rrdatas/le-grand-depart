@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Grand Départ</title>
+<meta name="claude:search" content="Message d’adieu jouable en deux mini-jeux : un ticket à gratter toujours gagnant dont les six cases révèlent des règles de travail avec l’IA, puis une petite usine en 3D où l’on place des postes (tri, contexte, agent IA, tests, relecture humaine, commit) le long d’un tapis roulant. Style affiche colorée bleu cobalt, jaune et rose, façon jeu de grattage et diorama.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+:root{color-scheme:light;--cobalt:#2747d1;--deep:#18298a;--sun:#ffd23f;--pink:#ff4f8b;--ink:#17152b;--paper:#fff8e6;--good:#1f9d55;--bad:#e5383b;--warn:#f08a00;--mute:#5d5a75}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--cobalt);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(16px,calc((100% - 1240px)/2));background:var(--deep);color:#fff}
+.brand{font:20px/1 Bungee,Impact,sans-serif;letter-spacing:.5px;margin:0}
+.brand b{color:var(--sun);font-weight:400}
+.tabs{display:flex;gap:6px}
+.tabs a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:800;color:#dfe4ff}
+.tabs a small{font-weight:700;opacity:.75}
+.tabs a[aria-current=page]{background:var(--sun);color:var(--ink)}
+
+/* ---------- Ticket ---------- */
+#v-ticket{padding:24px 16px 48px;background:radial-gradient(circle at 20% 10%,#3557e6 0,transparent 45%),radial-gradient(circle at 85% 70%,#3557e6 0,transparent 40%),var(--cobalt)}
+.kicker{max-width:760px;margin:0 auto 14px;color:#fff;font-weight:800;font-size:18px;text-align:center}
+.ticket{position:relative;max-width:760px;margin:0 auto;background:var(--sun) radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 1.6px) 0 0/14px 14px;border:4px solid var(--ink);border-radius:22px;box-shadow:10px 12px 0 var(--deep);overflow:hidden}
+.t-head{position:relative;background:var(--pink);border-bottom:4px solid var(--ink);padding:22px 120px 18px 24px;color:#fff}
+.t-head h1{margin:0;font:clamp(30px,6.4vw,52px)/1.02 Bungee,Impact,sans-serif;text-shadow:3px 3px 0 var(--ink);letter-spacing:.5px}
+.t-head p{margin:8px 0 0;font-weight:900;font-size:15px;color:var(--ink)}
+.price{position:absolute;right:18px;top:50%;width:92px;height:92px;margin-top:-46px;border-radius:50%;background:var(--sun);border:4px solid var(--ink);display:grid;place-content:center;text-align:center;transform:rotate(12deg);font:900 13px/1.1 Nunito,sans-serif;color:var(--ink)}
+.price b{display:block;font:26px/1 Bungee,Impact,sans-serif}
+.t-rule{margin:16px 22px 0;font-weight:800;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 22px 0}
+.cell{position:relative;min-height:200px;background:#fff;border:3px solid var(--ink);border-radius:14px;overflow:hidden}
+.prize{height:100%;padding:14px 14px 12px;display:flex;flex-direction:column;gap:6px}
+.prize svg{width:38px;height:38px;flex:none;padding:6px;border-radius:10px;color:#fff}
+.prize h3{margin:2px 0 0;font:900 17px/1.15 Nunito,sans-serif}
+.prize p{margin:0;font-size:14px;line-height:1.4;color:#34324a}
+.prize .n{position:absolute;right:10px;top:8px;font:14px/1 Bungee,Impact,sans-serif;color:#c9c4d8}
+.foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='16' fill='%23ffd23f' stroke='%2317152b' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='10' fill='none' stroke='%23c99700' stroke-width='2'/%3E%3C/svg%3E") 20 20,pointer;transition:opacity .45s}
+.cell.done .foil{opacity:0;pointer-events:none}
+.cell.done{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.04)}}
+.bonus{margin:12px 22px 0;min-height:118px;background:var(--ink);color:#fff}
+.bonus .prize{align-items:center;justify-content:center;text-align:center;gap:4px}
+.bonus .big{font:clamp(28px,6vw,44px)/1 Bungee,Impact,sans-serif;color:var(--sun)}
+.bonus p{color:#fff;font-weight:800;font-size:17px}
+.t-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 22px 0;padding:10px 0 16px;border-top:2px dashed var(--ink);font-size:13px;color:#4b4630}
+.t-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px auto 0;max-width:760px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:3px solid var(--ink);background:#fff;font-weight:900;font-size:16px;text-decoration:none;box-shadow:3px 4px 0 var(--ink)}
+.btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.main{background:var(--sun)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Fenêtres ---------- */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(14,18,60,.55);overflow:auto}
+.card{position:relative;width:min(640px,100%);background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:10px 12px 0 var(--deep);padding:26px 26px 22px}
+.card h2{margin:0 0 8px;font:clamp(26px,5vw,38px)/1.05 Bungee,Impact,sans-serif}
+.card h2.good{color:var(--good)}.card h2.bad{color:var(--bad)}
+.card .lead{font-size:19px;font-weight:800;margin:6px 0 10px}
+.card p{margin:8px 0}
+.card .sig{font-weight:900;font-size:18px}
+.card .links{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.card .links a{font-weight:800}
+.card .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.stamp{display:inline-block;margin:0 0 10px;padding:4px 12px;border:3px solid var(--pink);border-radius:8px;color:var(--pink);font:15px/1.2 Bungee,Impact,sans-serif;transform:rotate(-3deg)}
+.goal{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid var(--ink);font-weight:800}
+.newtools{display:grid;gap:8px;margin:10px 0}
+.newtools div{display:flex;gap:10px;align-items:center}
+.newtools svg,.chain svg{width:34px;height:34px;flex:none;padding:5px;border-radius:9px;color:#fff}
+.hint{font-size:14px;color:var(--mute)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.chain span{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px}
+.chain i{font-style:normal;font-weight:900;color:var(--mute)}
+.statline{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.statline span{padding:4px 10px;border-radius:999px;background:#fff;border:2px solid var(--ink);font-weight:800;font-size:14px}
+#confetti{position:fixed;inset:0;z-index:30;pointer-events:none}
+
+/* ---------- Usine ---------- */
+#v-usine{display:flex;flex-direction:column;height:calc(100dvh - 64px);min-height:560px;background:var(--cobalt)}
+.u-hud{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px max(16px,calc((100% - 1240px)/2));color:#fff}
+.u-level{display:flex;flex-direction:column}
+.u-level small{font-weight:800;color:#c4ccff}
+.u-level strong{font:clamp(18px,3vw,24px)/1.1 Bungee,Impact,sans-serif}
+.u-level span{font-weight:700;color:#e8ebff;font-size:15px}
+.u-stats{display:flex;gap:6px;flex-wrap:wrap}
+.u-stats span{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:800;font-size:14px;color:#fff}
+.u-stats b{font-weight:900}
+.u-stats .bad{background:var(--bad)}
+.u-stage{position:relative;flex:1;min-height:260px;overflow:hidden;touch-action:manipulation}
+.u-stage canvas{display:block;width:100%;height:100%}
+#uLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;padding:3px 9px;border-radius:8px;background:var(--ink);color:#fff;font-weight:900;font-size:13px}
+.lbl.slot{background:rgba(255,255,255,.85);color:var(--ink);border:2px dashed var(--ink)}
+.lbl.zone{background:#fff;color:var(--ink);border:2px solid var(--ink);font-size:14px}
+.pop{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 10px;border-radius:10px;font-weight:900;font-size:14px;color:#fff;background:var(--ink);border:2px solid #fff;animation:rise 1.4s ease-out forwards}
+.pop.good{background:var(--good)}.pop.bad{background:var(--bad)}.pop.warn{background:var(--warn)}.pop.info{background:#3d4bb8}
+@keyframes rise{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-34px}}
+#uLabels.small .lbl{font-size:11px;padding:2px 6px}
+#uLabels.small .pop{font-size:12px;padding:3px 8px}
+.turn{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--ink);font-weight:800;font-size:13px;white-space:nowrap}
+#uLoading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;text-align:center;padding:16px}
+.u-bar{display:flex;gap:10px;align-items:stretch;padding:10px max(16px,calc((100% - 1240px)/2)) 14px;background:var(--deep)}
+.u-tools{display:flex;gap:8px;overflow-x:auto;flex:1;padding-bottom:2px}
+.tool{display:flex;gap:8px;align-items:center;flex:none;width:200px;min-height:58px;padding:6px 10px;border-radius:14px;border:3px solid transparent;background:#fff;text-align:left}
+.tool svg{width:34px;height:34px;flex:none;padding:5px;border-radius:9px;color:#fff}
+.tool b{display:block;font-size:14px;line-height:1.15}
+.tool small{display:block;font-size:12px;line-height:1.25;color:var(--mute)}
+.tool[aria-pressed=true]{border-color:var(--sun);box-shadow:0 0 0 3px var(--pink)}
+.tool.placed{opacity:.6}
+.tool.placed small{font-size:0}
+.tool.placed small::before{content:"Posé : touche pour le reprendre";font-size:12px}
+.u-tools.compact .tool{width:auto;padding-right:14px}
+.u-tools.compact .tool small{display:none}
+.u-tools.compact .tool.placed small{display:block}
+.u-tools.compact .tool.placed small::before{content:"Posé"}
+.tool[disabled]{cursor:not-allowed;opacity:.4}
+.u-ctrl{display:flex;gap:8px;flex:none;align-items:center}
+.u-ctrl .btn{min-height:52px;padding:0 16px}
+@media (max-width:760px){
+  .t-head{padding:18px 104px 16px 18px}
+  .price{width:78px;height:78px;margin-top:-39px;right:12px}
+  .price b{font-size:20px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 14px 0;gap:10px}
+  .bonus,.t-rule,.t-foot{margin-left:14px;margin-right:14px}
+  .cell{min-height:210px}
+  .prize{padding:12px 10px 10px}
+  .prize p{font-size:13.5px}
+  .u-bar{flex-direction:column}
+  .u-ctrl{justify-content:center}
+  .tool{width:168px}
+  .tabs a{padding:0 12px}
+  .tabs a small{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .top{padding-top:4px;padding-bottom:4px}
+  .brand{font-size:16px}
+  .tabs a{min-height:38px}
+  #v-usine{height:calc(100dvh - 46px);min-height:0}
+  .u-hud{padding-top:4px;padding-bottom:4px}
+  .u-level small,#uGoal{display:none}
+  .u-level strong{font-size:16px}
+  .u-stats span{padding:3px 8px;font-size:12px}
+  .u-bar{flex-direction:row;padding-top:6px;padding-bottom:6px}
+  .tool{min-height:44px;width:auto}
+  .tool small{display:none}
+  .u-ctrl .btn{min-height:44px;padding:0 12px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <p class="brand">Le Grand <b>Départ</b></p>
+  <nav class="tabs" aria-label="Les deux jeux">
+    <a href="#ticket" id="tabTicket">Le ticket <small>30 s</small></a>
+    <a href="#usine" id="tabUsine">L’usine <small>3 min</small></a>
+  </nav>
+</header>
+
+<main>
+  <section id="v-ticket" aria-label="Ticket à gratter">
+    <p class="kicker" id="kicker"></p>
+    <article class="ticket" id="ticket">
+      <div class="t-head">
+        <h1>Le Grand Départ</h1>
+        <p>Jeu de grattage · 100 % gagnant · édition dernier jour</p>
+        <div class="price" aria-label="Mise : zéro euro">Mise<b>0 €</b></div>
+      </div>
+      <p class="t-rule">Grattez les six cases : chacune cache une règle de mon travail avec l’IA.</p>
+      <div class="grid" id="grid"></div>
+      <div class="cell bonus" id="bonus">
+        <div class="prize"><div class="big">Jackpot</div><p id="jackpotLine"></p></div>
+        <canvas class="foil" aria-hidden="true"></canvas>
+      </div>
+      <footer class="t-foot"><span>Probabilité de gagner : 1 sur 1. Aucun lot en argent, seulement des bonnes pratiques.</span><span>Ticket n° 18-12-2026</span></footer>
+    </article>
+    <div class="t-actions">
+      <button class="btn" id="scratchAll" type="button">Pas de pièce ? Tout gratter</button>
+      <button class="btn ghost" id="soundBtn" type="button" aria-pressed="false">Son : coupé</button>
+    </div>
+  </section>
+
+  <section id="v-usine" aria-label="L’usine" hidden>
+    <div class="u-hud">
+      <div class="u-level"><small id="uNum">Niveau 1 sur 4</small><strong id="uTitle">Le pilote</strong><span id="uGoal"></span></div>
+      <div class="u-stats" id="uStats"></div>
+    </div>
+    <div class="u-stage" id="uStage">
+      <div id="uLabels"></div>
+      <div id="uLoading">Chargement de l’usine…</div>
+      <p id="uTurn" class="turn" hidden>Astuce : tourne ton téléphone pour agrandir l’usine.</p>
+    </div>
+    <div class="u-bar">
+      <div class="u-tools" id="uTools" role="toolbar" aria-label="Postes à placer"></div>
+      <div class="u-ctrl">
+        <button class="btn main" id="uRun" type="button">Lancer la chaîne</button>
+        <button class="btn" id="uFast" type="button" aria-pressed="false">x2</button>
+        <button class="btn" id="uReset" type="button">Recommencer</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="card" id="modalCard" role="dialog" aria-modal="true"></div></div>
+<canvas id="confetti" hidden></canvas>
+
+<script src="config.js"></script>
+<script src="commun.js"></script>
+<script src="ticket.js"></script>
+<script src="usine-sim.js"></script>
+<script src="usine.js"></script>
+</body>
+</html>
