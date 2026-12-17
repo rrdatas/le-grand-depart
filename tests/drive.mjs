@@ -53,7 +53,7 @@ async function scratch(rect) {
 }
 async function viewport(w, h, mobile) { await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile: !!mobile }); }
 async function open(query, hash) {
-  const url = pathToFileURL(join(root, 'index.html')).href + (query || '') + (hash || '');
+  const url = (process.env.BASE || pathToFileURL(join(root, 'index.html')).href) + (query || '') + (hash || '');
   const loaded = once('Page.loadEventFired'); await cdp('Page.navigate', { url }); await loaded;
   await js('document.fonts.ready.then(()=>true)'); await sleep(300);
 }
@@ -97,6 +97,8 @@ if (which === 'usine' || which === 'all') {
   await viewport(1366, 820);
   await open('', '#usine');
   check(await until('Usine.ready', 20000), 'Three.js se charge et la scène démarre');
+  const src = await js('[...document.scripts].map(s => s.src).filter(s => s.includes("three")).join(" ")');
+  check(/vendor\/three\.min\.js/.test(src) && !/jsdelivr/.test(src), 'Three.js vient du site, pas du CDN', src);
   await sleep(500); await shot('usine_1_intro');
   await clickSel('#iGo'); await sleep(200);
   const layouts = [
